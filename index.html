@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="An interactive cartographic study of surface urban heat in Nanchang, China, using three October Landsat observations.">
+  <title>Mapping Urban Heat in Nanchang: A Three-Year Spatial Perspective</title>
+  <link rel="stylesheet" href="atlas.css">
+  <script defer src="assets/atlas.js"></script>
+  <script defer src="atlas-app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#map-title">Skip to the maps</a>
+  <header class="masthead">
+    <div class="page-width masthead-inner">
+      <span class="mast-label"><i></i>NANCHANG, JIANGXI, CHINA</span>
+      <nav aria-label="Page sections">
+        <a href="#map-title">Explore the maps</a>
+        <a href="#methods">Methods &amp; sources</a>
+      </nav>
+    </div>
+  </header>
+  <main class="page-width">
+    <header class="hero">
+      <div>
+        <h1>Mapping Urban Heat<br class="title-break"> in Nanchang<span class="title-colon">:</span>
+          <span>A Three-Year Spatial Perspective</span></h1>
+      </div>
+      <div class="hero-context">
+        <div class="intro">
+          <p>Follow the Gan River through Nanchang and compare which surfaces were warmer or cooler than the suburban reference on three October dates.</p>
+          <span class="geo-caption">28.7° N &nbsp; 115.9° E</span>
+        </div>
+        <img class="locator" src="assets/locator.png" width="144" height="108"
+          alt="Regional locator map marking Nanchang in eastern China.">
+      </div>
+    </header>
+    <section class="atlas" aria-labelledby="map-title">
+      <div class="atlas-head">
+        <div>
+          <h2 id="map-title" tabindex="-1">Surface heat island intensity</h2>
+          <p id="coverage-line"></p>
+        </div>
+        <div class="tool-row interact">
+          <label class="scope-control"><span>Analysis area</span>
+            <select id="mode"><option value="fixed">Common area</option><option value="scene">Scene-specific areas</option></select>
+          </label>
+          <div class="layout" role="group" aria-label="Map layout">
+            <button type="button" data-layout="one" aria-pressed="false">Single</button>
+            <button type="button" data-layout="two" aria-pressed="false">Compare two</button>
+            <button type="button" data-layout="three" aria-pressed="true">All three</button>
+          </div>
+        </div>
+      </div>
+      <div id="year-tools" class="year-tools interact" hidden>
+        <label id="first-year-label">Year <select id="year-a" aria-label="First map year"></select></label>
+        <label id="second-year-label" hidden>Right <select id="year-b" aria-label="Right map year"></select></label>
+      </div>
+      <div class="atlas-grid">
+        <div class="map-column">
+          <div class="map-tools interact">
+            <div class="map-tool-group" role="group" aria-label="Linked map navigation">
+              <button type="button" id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+              <button type="button" id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+              <button type="button" id="reset" title="Reset linked view">Reset<span class="wide-only"> view</span></button>
+              <span class="zoom-level" id="zoom-level" aria-live="polite">1×</span>
+            </div>
+            <label class="boundary-toggle"><input id="zones" type="checkbox" checked> <span>Study boundaries</span></label>
+            <span class="map-help" id="map-help">Select a cell to sample all years. Zoom in to pan.</span>
+          </div>
+          <div class="mobile-legend" aria-hidden="true">
+            <strong>ΔT (°C)</strong>
+            <div><div class="swatches" id="mobile-swatches"></div>
+              <div class="swatch-ticks"><span>−3</span><span>0</span><span>3</span><span>5</span><span>8</span></div>
+            </div>
+          </div>
+          <p class="mobile-map-help">Tap a cell to sample it. Zoom in to pan.</p>
+          <div id="maps" class="maps" data-layout="three" aria-label="Linked Landsat maps"></div>
+          <div class="cartography-note">
+            <span>WGS 84 / UTM zone 50N <span class="subtle">·</span> 30 m cells <span class="subtle">·</span> Grid ticks in km</span>
+            <span>Fixed optical context from Landsat 9, 11 October 2024</span>
+          </div>
+          <p class="measure-note"><strong>Reading ΔT.</strong> Each mapped cell is compared with the suburban mean on the same date. Landsat measures surface temperature. The three overpasses capture specific conditions and cannot establish a long-term trend.</p>
+          <p class="map-credit">USGS Landsat Collection 2 <span>·</span> Locator data from Natural Earth <span>·</span> Coursework by Pengda Zeng, Lanzhou University <span>·</span> Codex-assisted competition edition</p>
+          <section class="inspect interact" aria-labelledby="inspect-title">
+            <div class="inspect-head">
+              <div>
+                <h3 id="inspect-title">Sample the same place</h3>
+                <p id="sample-location" aria-live="polite">Select any location on a map or try a landmark.</p>
+              </div>
+              <div class="bookmarks" aria-label="Sample landmarks">
+                <button type="button" data-bookmark="Bayi Square">Bayi Square</button>
+                <button type="button" data-bookmark="Gan River">Gan River</button>
+                <button type="button" id="clear-sample" hidden>Clear</button>
+              </div>
+            </div>
+            <div id="point-results" class="point-results" aria-live="polite"></div>
+            <p id="sample-rounding" class="sample-rounding" hidden>ΔT uses unrounded temperatures.</p>
+          </section>
+        </div>
+        <aside class="sidebar" aria-label="Shared legend and comparison statistics">
+          <section class="legend" aria-labelledby="legend-title">
+            <p class="eyebrow">SHARED LEGEND</p>
+            <h3 id="legend-title">Surface contrast</h3>
+            <p>Urban cell temperature minus the same-date suburban mean.</p>
+            <div class="scale-title"><span>Cooler</span><strong>ΔT (°C)</strong><span>Warmer</span></div>
+            <div id="swatches" class="swatches"></div>
+            <div class="swatch-ticks" aria-hidden="true"><span>−3</span><span>0</span><span>3</span><span>5</span><span>8</span></div>
+            <p class="legend-ranges">Below −3 °C at left <span>8 °C and above at right</span></p>
+            <div class="symbol-key">
+              <div><i class="key urban"></i>Candidate urban footprint</div>
+              <div><i class="key reference"></i>Suburban reference area</div>
+              <div><i class="key nodata"></i>Excluded urban cell</div>
+            </div>
+          </section>
+          <section class="distribution" aria-labelledby="dist-title">
+            <p class="eyebrow">VALID URBAN AREA</p>
+            <h3 id="dist-title">How much was warmer?</h3>
+            <p>Share of mapped cells by class. The numbers show the share at least 5 °C warmer than the reference.</p>
+            <div id="bars"></div>
+          </section>
+          <section class="finding">
+            <p class="eyebrow">READ THE PATTERN</p>
+            <p id="finding-text"></p>
+          </section>
+        </aside>
+      </div>
+    </section>
+    <section class="methods" id="methods" aria-labelledby="methods-heading">
+      <div class="methods-title">
+        <h2 id="methods-heading">Methods &amp; sources</h2>
+        <p>One common grid, three observations.</p>
+      </div>
+      <div class="method-grid">
+        <article>
+          <h3>What the maps measure</h3>
+          <p>ΔT is the quality-screened surface temperature of an urban cell minus the arithmetic mean surface temperature of valid cells in that date’s suburban reference. A negative value indicates a cooler surface than the reference mean. The figure under each map is the urban mean minus the suburban mean.</p>
+          <p>On each map, gray hatching identifies excluded cells within the mapped urban footprint. In Common area, hatching includes any cell that failed screening on at least one date. The map uses grid north and projected distances.</p>
+        </article>
+        <article>
+          <h3>How the areas compare</h3>
+          <p><strong>Common area</strong> keeps the 2024 candidate urban and suburban footprints and uses only cells valid on all three dates. The suburban mean is computed separately for each October overpass from the same eligible reference cells.</p>
+          <p><strong>Scene-specific areas</strong> preserve the course project’s separate date-specific masks and valid pixels. Their changing footprints and suburban samples affect comparison. The boundaries represent analyst-defined candidates and are spatially distinct from administrative limits.</p>
+        </article>
+        <article>
+          <h3>Satellite observations</h3>
+          <p>USGS Landsat Collection 2 Level-2 L2SP, Tier 1, WRS-2 path 121 / row 040. The dates are 17 October 2023 (Landsat 8), 11 October 2024 (Landsat 9), and 6 October 2025 (Landsat 8).</p>
+          <p>ST_B10 was converted to °C using DN × 0.00341802 − 124.15. Screening retained positive ST_B10, clear QA_PIXEL bits 0–5, no QA_RADSAT terrain occlusion flag, and 0 &lt; ST_QA ≤ 5 K. The 5 K cutoff is a course decision. Landsat’s 100 m thermal observations are supplied on a 30 m grid.</p>
+          <p class="source-link"><a href="https://www.usgs.gov/landsat-missions/landsat-collection-2-surface-temperature">USGS surface temperature product</a></p>
+        </article>
+        <article>
+          <h3>What the dates can tell us</h3>
+          <p>These are three daytime observations in October. Weather, moisture, vegetation, and acquisition timing can affect the pattern. The shared view controls location and sampling. Air temperature and human heat exposure require separate observations, and long-term change requires a longer series.</p>
+          <p>Context uses the 2024 Landsat optical image. Landmark names and positions were checked against OpenStreetMap-derived references, Wikimedia, and the Journal of Lake Sciences. The course project’s Dynamic World cross-check concerned land-cover labels and candidate area characteristics. Temperature validation against ground instruments would require separate observations.</p>
+        </article>
+      </div>
+      <details class="sources">
+        <summary>Scene statistics and reference temperatures</summary>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Scene statistics by analysis area">
+          <table class="scene-statistics">
+            <caption id="statistics-caption"></caption>
+            <thead>
+              <tr>
+                <th scope="col">Year</th>
+                <th scope="col">Mean urban LST</th>
+                <th scope="col">Mean suburban LST</th>
+                <th scope="col">Mean contrast</th>
+                <th scope="col">Valid urban cells</th>
+                <th scope="col">Valid reference cells</th>
+              </tr>
+            </thead>
+            <tbody id="statistics-rows"></tbody>
+          </table>
+        </div>
+      </details>
+      <details class="sources">
+        <summary>Scene identifiers and production credits</summary>
+        <ul id="scene-ids"></ul>
+        <p>Coursework source credited to Pengda Zeng, College of Earth and Environmental Sciences, Lanzhou University. USGS imagery and Google Earth Engine supplemental exports were reused from the course archive. Locator land geometry is from <a href="https://www.naturalearthdata.com/downloads/110m-physical-vectors/">Natural Earth</a>. Place references include <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>, <a href="https://commons.wikimedia.org/wiki/Category:Yaohu_Lake">Wikimedia Commons</a> and <a href="https://jlakes.alljournals.cn/hpkx/article/pdf/20240318#page=13">Journal of Lake Sciences</a>.</p>
+        <p>OpenAI Codex assisted with the data audit, web cartography, code, English editing, and export production. The thermal measurements come from the documented Landsat products.</p>
+      </details>
+      <div id="print-scenes" class="print-only print-scenes" aria-label="USGS scene identifiers"></div>
+    </section>
+  </main>
+  <footer class="page-width footer">
+    <span>Nanchang surface heat atlas</span>
+    <span>Coursework source: Pengda Zeng, Lanzhou University</span>
+    <span>Competition edition · 2026</span>
+  </footer>
+  <p class="error" id="error" role="alert" hidden></p>
+  <noscript><p class="error">JavaScript is required for the interactive atlas. Use the accompanying PDF for the three map plates.</p></noscript>
+</body>
+</html>
